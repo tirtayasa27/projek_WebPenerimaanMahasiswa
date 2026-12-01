@@ -1,4 +1,4 @@
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 export const runtime = "nodejs";
 
@@ -12,7 +12,6 @@ async function getAuthenticatedUser(request) {
   const accessToken = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
   if (!accessToken || !supabaseUrl || !supabaseKey) return null;
 
   const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
@@ -34,6 +33,8 @@ export async function POST(request) {
   const accessKeyId = process.env.R2_ACCESS_KEY_ID;
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
   const bucketName = process.env.R2_BUCKET_NAME;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey) return jsonError("Konfigurasi server Supabase belum lengkap.", 503);
   if (!accountId || !accessKeyId || !secretAccessKey || !bucketName) {
     return jsonError("Konfigurasi Cloudflare R2 belum lengkap.", 503);
   }
@@ -92,7 +93,43 @@ export async function POST(request) {
     }));
   } catch (error) {
     console.error("Gagal mengunggah dokumen ke Cloudflare R2.", error);
+    client.destroy();
     return jsonError("Gagal mengunggah dokumen ke Cloudflare R2.", 502);
+  }
+
+  try {
+    const saveResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/save_pmb_document`, {
+      method: "POST",
+      headers: {
+        apikey: serviceRoleKey,
+        Authorization: `Bearer ${serviceRoleKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        p_user_id: user.id,
+        p_registration_number: registrationNumber,
+        p_doc_type: docType,
+        p_object_key: objectKey
+      }),
+      cache: "no-store"
+    });
+    if (!saveResponse.ok) {
+      console.error("Supabase gagal menyimpan referensi dokumen.", await saveResponse.text());
+      try {
+        await client.send(new DeleteObjectCommand({ Bucket: bucketName, Key: objectKey }));
+      } catch (cleanupError) {
+        console.error("Berkas yatim gagal dibersihkan dari Cloudflare R2.", cleanupError);
+      }
+      return jsonError("Berkas terunggah, tetapi gagal ditautkan ke pendaftaran.", 502);
+    }
+  } catch (error) {
+    console.error("Gagal menautkan berkas ke pendaftaran di Supabase.", error);
+    try {
+      await client.send(new DeleteObjectCommand({ Bucket: bucketName, Key: objectKey }));
+    } catch (cleanupError) {
+      console.error("Berkas yatim gagal dibersihkan dari Cloudflare R2.", cleanupError);
+    }
+    return jsonError("Berkas terunggah, tetapi gagal ditautkan ke pendaftaran.", 502);
   } finally {
     client.destroy();
   }

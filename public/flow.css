@@ -113,3 +113,123 @@
   .about-panel{padding:17px}
   .campus-map{min-height:230px}
 }
+<<<<<<< HEAD
+=======
+
+.biodata-complete-notice{margin:0 0 14px;padding:12px 15px;border:1px solid #cfe4d5;border-radius:6px;background:#eaf4ee;color:#4d8164;font-size:11px;font-weight:600}
+.save-notice{margin:0 0 16px;padding:12px 15px;border:1px solid #cfe4d5;border-radius:6px;background:#eaf4ee;color:#376a50;font-size:11px;font-weight:600}
+.biodata-progress-card{margin-bottom:14px;padding:14px 18px}
+.biodata-progress-card .progress-wrap{margin:0}
+.biodata-progress-card>small{display:block;margin-top:8px;color:var(--muted);font-size:9px}
+.biodata-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.biodata-tabs{display:grid;gap:5px;padding:8px;border:1px solid #e8ebee;border-radius:6px;background:#fff}
+.biodata-tab{padding:11px 12px;border:0;border-radius:4px;background:transparent;color:#526074;text-align:left;font-size:10px;line-height:1.5}
+.biodata-tab:hover,.biodata-tab.active{background:#edf5e9;color:#274c35}
+.biodata-tab.active{font-weight:700}
+.birth-date-label{font-size:9px;font-weight:600;color:#586476}
+.birth-date-fields{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:8px}
+.biodata-section-content{min-width:0}
+.biodata-section-content>.panel-card{margin:0}
+.biodata-section-content .panel-heading{align-items:flex-start}
+.biodata-table-wrap{width:100%;margin-top:4px}
+.biodata-table{min-width:900px}
+.biodata-table th,.biodata-table td{padding:8px 7px;white-space:normal}
+.biodata-table input,.biodata-table select{width:100%;min-width:90px;min-height:34px;padding:6px 7px;border:1px solid #e2e6ea;border-radius:4px;background:#fff;color:var(--ink);font-size:9px}
+.biodata-table input:focus,.biodata-table select:focus{border-color:#9bb2a5;outline:2px solid #9bb2a51c}
+.biodata-history-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.biodata-history-actions .button{min-height:34px;padding:0 12px;font-size:9px}
+.biodata-history-actions small{color:var(--muted);font-size:9px}
+.program-choice-field{display:grid;gap:7px;max-width:560px}
+.program-choice-field>span{font-size:10px;font-weight:600;color:var(--ink)}
+.program-choice-field select{width:100%;min-height:40px;padding:0 11px;border:1px solid #dfe4e8;border-radius:5px;background:#fff;color:var(--ink);font-size:10px}
+.program-choice-field select:focus{border-color:#9bb2a5;outline:2px solid #9bb2a51c}
+.form-hint{margin-top:12px!important;font-size:9px!important}
+.field-grid>.form-field{align-content:start}
+.form-field[hidden]{display:none}
+
+@media(max-width:680px){
+  .biodata-layout{grid-template-columns:1fr}
+  .biodata-tabs{grid-template-columns:1fr 1fr}
+  .biodata-tab{padding:9px}
+}
+
+.cost-page{padding-top:68px;padding-bottom:72px}
+.cost-intro{display:grid;grid-template-columns:1fr .72fr;align-items:center;gap:50px}
+.cost-intro h2{max-width:620px;margin:16px 0;font:700 clamp(30px,4vw,42px)/1.2 var(--display);letter-spacing:-1.6px}
+.cost-intro>div>p{max-width:570px;margin:0;color:#c3ccda;font-size:12px;line-height:1.8}
+.cost-highlight{display:grid;gap:9px;padding:24px 26px;border-radius:8px;background:#fff;color:var(--ink);box-shadow:0 12px 30px #10203324}
+.cost-highlight>span{color:#8c94a0;font-size:8px;font-weight:700;letter-spacing:1.5px}
+.cost-highlight>strong{font:700 29px var(--display)}
+.cost-highlight>b{color:#667285;font-size:10px;font-weight:600}
+.cost-highlight>small{padding-top:10px;border-top:1px solid #e8ebee;color:#727d8c;font-size:9px;line-height:1.7}
+.cost-subheading{margin:54px 0 18px}
+.cost-subheading h3,.cost-faq>h3{margin:10px 0 7px;font:700 21px var(--display);letter-spacing:-.4px}
+.cost-subheading>p{margin:0;color:#c3ccda;font-size:10px}
+.cost-detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cost-detail-card{display:flex;gap:13px;padding:18px;border:1px solid #e8ebee;border-radius:7px;background:#fff;color:var(--ink)}
+.cost-detail-card>span{flex:0 0 28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#f4eddf;color:#80602d;font-size:9px;font-weight:700}
+.cost-detail-card h4{margin:2px 0 7px;font:700 12px var(--display)}
+.cost-detail-card p,.cost-support-card p{margin:0;color:#707b8b;font-size:9px;line-height:1.7}
+.cost-support-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.cost-support-card{display:flex;gap:12px;padding:18px;border:1px solid #ffffff2b;border-radius:7px}
+.cost-support-icon{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:7px;background:#ffffff16;color:var(--gold)}
+.cost-support-card h3{margin:2px 0 7px;font:700 12px var(--display)}
+.cost-support-card p{color:#c3ccda}
+.cost-cta{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:26px;padding:20px 22px;border-radius:7px;background:#314b68}
+.cost-cta h3{margin:0 0 6px;font:700 14px var(--display)}
+.cost-cta p{margin:0;color:#c3ccda;font-size:9px;line-height:1.6}
+.cost-cta .button{flex-shrink:0}
+.cost-faq{margin-top:50px}
+.cost-faq>h3{margin-bottom:18px}
+.cost-faq .faq-list details{background:#fff}
+
+@media(max-width:680px){
+  .cost-page{padding-top:48px;padding-bottom:52px}
+  .cost-intro,.cost-detail-grid,.cost-support-grid{grid-template-columns:1fr;gap:10px}
+  .cost-intro h2{font-size:30px}
+  .cost-highlight{padding:19px}
+  .cost-subheading{margin-top:38px}
+  .cost-subheading h3,.cost-faq>h3{font-size:18px;line-height:1.4}
+  .cost-detail-card,.cost-support-card{padding:15px}
+  .cost-cta{align-items:flex-start;flex-direction:column;padding:17px}
+}
+
+.admin-applicant-details{display:grid;gap:7px;max-height:34vh;overflow-y:auto;margin:8px 0 15px}
+.admin-profile-section{border:1px solid #e8ebee;border-radius:5px;background:#fff}
+.admin-profile-section>summary{padding:10px 12px;color:#425066;font-size:9px;font-weight:700;cursor:pointer}
+.admin-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px 12px}
+.admin-profile-field{display:grid;gap:4px;min-width:0}
+.admin-profile-field>span{color:#8791a0;font-size:8px}
+.admin-profile-field>strong{overflow-wrap:anywhere;color:#334257;font-size:9px;font-weight:500;line-height:1.5}
+.admin-education-row{padding:10px 0;border-top:1px solid #eef0f2}
+.admin-education-row>strong{display:block;margin:0 12px 9px;color:#334257;font-size:9px}
+.admin-profile-empty{grid-column:1/-1;margin:0;color:#7a8492;font-size:9px}
+.schedule-date{display:grid;gap:5px}
+.schedule-time{font-size:9px;letter-spacing:0;color:#758093}
+.applicant-schedule-list{display:grid}
+.applicant-schedule-item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid #eef0f2}
+.applicant-schedule-item>div{display:grid;gap:5px}
+.applicant-schedule-item>div:last-child{justify-items:end}
+.applicant-schedule-item strong{font-size:10px}
+.applicant-schedule-item small,.applicant-schedule-empty{margin:0;color:#758093;font-size:9px}
+.applicant-schedule-empty{padding:12px 0}
+
+@media(max-width:680px){
+  .admin-profile-grid{grid-template-columns:1fr}
+  .applicant-schedule-item{align-items:flex-start;gap:9px}
+}
+
+.admin-applicant-details{max-height:none;overflow:visible}
+
+.result-banner{gap:20px}
+.result-banner-copy{position:relative;z-index:1;min-width:0}
+.result-banner-status{position:relative;z-index:1;display:grid;justify-items:center;gap:7px;min-width:150px;padding:12px 18px;border:1px solid #ffffff36;border-radius:6px;background:#1b3555;text-align:center}
+.result-banner-status span{color:#d9e3ed;font-size:9px;letter-spacing:1px}
+.result-banner-status strong{font:800 clamp(16px,3vw,23px)/1.2 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+
+@media(max-width:680px){
+  .result-banner{flex-direction:column;align-items:stretch}
+  .result-banner-status{width:100%;justify-items:start}
+}
+
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)

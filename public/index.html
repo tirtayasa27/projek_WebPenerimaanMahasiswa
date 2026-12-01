@@ -34,7 +34,7 @@
         <section class="hero">
           <div class="hero-grain"></div>
           <div class="hero-content">
-            <div class="eyebrow"><span class="live-dot"></span> PENERIMAAN MAHASISWA BARU 2026/2027</div>
+            <div class="eyebrow">PORTAL INFORMASI PENERIMAAN MAHASISWA BARU</div>
             <h1>Mulai langkahmu.<br><span>Ubah masa depan.</span></h1>
             <p>Temukan potensi terbaikmu dan tumbuh bersama komunitas pembelajar yang siap berdampak bagi Indonesia.</p>
             <div class="hero-actions"><button class="button button-gold" data-action="register">Mulai pendaftaran <span>↗</span></button><a class="text-link" href="#program">Jelajahi program <span>↓</span></a></div>
@@ -49,10 +49,10 @@
         </section>
 
         <section class="quick-facts page-wrap">
-          <div><span class="fact-icon">◈</span><strong>24</strong><small>Program studi</small></div>
-          <div><span class="fact-icon">◎</span><strong>5</strong><small>Jalur pendaftaran</small></div>
+          <div><span class="fact-icon">◈</span><strong id="quickProgramCount">8</strong><small>Program studi</small></div>
+          <div><span class="fact-icon">◎</span><strong id="quickRouteCount">3</strong><small>Jalur pendaftaran</small></div>
           <div><span class="fact-icon">✦</span><strong>Akreditasi A</strong><small>Institusi unggul</small></div>
-          <div class="fact-cta"><span>Pendaftaran gelombang 1</span><strong>Ditutup 30 Juni 2026 <span>→</span></strong></div>
+          <div class="fact-cta"><span>Jadwal penerimaan</span><strong id="registrationScheduleSummary">Jadwal periode berikutnya belum diumumkan</strong></div>
         </section>
 
         <section class="section page-wrap profile-section" id="profil">
@@ -160,7 +160,69 @@
           <div class="schedule-list" id="publicSchedules"></div>
         </section>
 
-        <section class="section cost-section" id="biaya"><div class="page-wrap cost-layout"><div><div class="eyebrow">INVESTASI PENDIDIKAN</div><h2>Pendidikan berkualitas,<br>biaya transparan.</h2><p>Tersedia berbagai skema beasiswa dan cicilan untuk mendukung perjalanan studimu.</p></div><div class="cost-card"><span>ESTIMASI BIAYA PER SEMESTER</span><strong>Mulai Rp 5,5 jt</strong><small>Besaran berbeda sesuai program studi.</small><button class="text-link" data-action="login">Lihat rincian biaya <span>→</span></button></div></div></section>
+        <section class="section cost-section cost-page" id="biaya">
+          <div class="page-wrap">
+            <div class="cost-intro">
+              <div>
+                <div class="eyebrow">PERENCANAAN BIAYA</div>
+                <h2>Rencanakan kuliah dengan informasi biaya yang lebih jelas.</h2>
+                <p>Biaya dapat berbeda menurut program studi dan ketentuan tahun akademik. Hubungi tim PMB untuk memperoleh rincian terbaru sebelum mendaftar.</p>
+              </div>
+              <aside class="cost-highlight">
+                <span>ESTIMASI UANG KULIAH</span>
+                <strong>Mulai Rp 5,5 jt</strong>
+                <b>per semester</b>
+                <small>Estimasi awal, bukan total biaya selama masa studi. Nominal final perlu dikonfirmasi ke tim PMB.</small>
+              </aside>
+            </div>
+
+            <div class="cost-subheading">
+              <div class="eyebrow eyebrow-dark">KOMPONEN YANG PERLU DIPERIKSA</div>
+              <h3>Ketahui rincian sebelum memilih program.</h3>
+              <p>Besaran tiap komponen dapat berbeda atau tidak berlaku pada semua program.</p>
+            </div>
+            <div class="cost-detail-grid">
+              <article class="cost-detail-card">
+                <span>01</span>
+                <div><h4>Uang kuliah per semester</h4><p>Biaya rutin per semester. Estimasi yang tersedia saat ini mulai dari Rp 5,5 juta; tanyakan nominal sesuai program studi pilihan.</p></div>
+              </article>
+              <article class="cost-detail-card">
+                <span>02</span>
+                <div><h4>Biaya awal perkuliahan</h4><p>Tanyakan apakah ada biaya pendaftaran ulang atau biaya awal lain, kapan dibayarkan, dan apakah sudah termasuk dalam tagihan semester.</p></div>
+              </article>
+              <article class="cost-detail-card">
+                <span>03</span>
+                <div><h4>Praktikum dan kebutuhan program</h4><p>Untuk program dengan kegiatan praktik, konfirmasikan apakah ada biaya laboratorium, studio, atau kegiatan khusus.</p></div>
+              </article>
+            </div>
+
+            <div class="cost-support-grid">
+              <article class="cost-support-card">
+                <span class="cost-support-icon" aria-hidden="true">✦</span>
+                <div><h3>Beasiswa</h3><p>Tersedia informasi beasiswa untuk calon mahasiswa. Tanyakan jenis beasiswa, persyaratan, kuota, jadwal seleksi, dan cakupan bantuan kepada tim PMB.</p></div>
+              </article>
+              <article class="cost-support-card">
+                <span class="cost-support-icon" aria-hidden="true">↗</span>
+                <div><h3>Skema pembayaran</h3><p>Informasi cicilan atau tahap pembayaran dapat berbeda. Pastikan jadwal, nominal tiap tahap, dan ketentuannya sebelum melakukan pembayaran.</p></div>
+              </article>
+            </div>
+
+            <div class="cost-cta">
+              <div><h3>Perlu rincian biaya sesuai program pilihanmu?</h3><p>Minta informasi resmi dan terbaru langsung kepada tim penerimaan mahasiswa baru.</p></div>
+              <a class="button button-gold" href="mailto:pmb@cakrawala.ac.id?subject=Informasi%20Biaya%20Kuliah">Tanya tim PMB <span>↗</span></a>
+            </div>
+
+            <div class="cost-faq">
+              <div class="eyebrow eyebrow-dark">PERTANYAAN UMUM</div>
+              <h3>Informasi biaya yang sering ditanyakan.</h3>
+              <div class="faq-list">
+                <details><summary>Apakah Rp 5,5 juta adalah biaya total kuliah?</summary><p>Bukan. Angka tersebut adalah estimasi mulai per semester, bukan total biaya selama masa studi. Minta rincian resmi sesuai program studi yang dipilih.</p></details>
+                <details><summary>Apakah biaya setiap program studi sama?</summary><p>Belum tentu. Besaran dapat berbeda menurut program studi dan tahun akademik. Konfirmasikan nominal terbaru kepada tim PMB.</p></details>
+                <details><summary>Bagaimana cara mengetahui syarat beasiswa atau cicilan?</summary><p>Hubungi tim PMB untuk menanyakan persyaratan, jadwal, kuota, dan ketentuan pembayaran yang berlaku.</p></details>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <section class="section page-wrap announcement-section" id="pengumuman"><div class="section-heading"><div><div class="eyebrow eyebrow-dark">KABAR KAMPUS</div><h2>Pengumuman terbaru.</h2></div><a class="text-link dark-link" href="#pengumuman">Lihat semua <span>→</span></a></div><div class="announcement-grid" id="publicAnnouncements"></div></section>
         <section class="closing-cta"><div class="eyebrow">PINTU MASA DEPANMU TERBUKA</div><h2>Siap menulis cerita<br>hebat berikutnya?</h2><button class="button button-gold" data-action="register">Daftar sebagai mahasiswa <span>↗</span></button></section>

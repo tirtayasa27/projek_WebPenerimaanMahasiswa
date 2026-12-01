@@ -10,6 +10,7 @@ create table if not exists public.profiles (
   gender text not null default '',
   address text not null default '',
   school text not null default '',
+  biodata_details jsonb not null default '{}'::jsonb,
   study_choice text not null default '',
   second_choice text not null default '',
   path text not null default '',
@@ -22,6 +23,7 @@ create table if not exists public.profiles (
 
 alter table public.profiles add column if not exists user_id uuid references auth.users(id) on delete cascade;
 alter table public.profiles add column if not exists documents jsonb not null default '{}'::jsonb;
+alter table public.profiles add column if not exists biodata_details jsonb not null default '{}'::jsonb;
 alter table public.profiles add column if not exists verification text not null default 'Draft';
 alter table public.profiles add column if not exists result text not null default 'Belum diumumkan';
 alter table public.profiles add column if not exists review_note text not null default '';
@@ -64,50 +66,242 @@ create policy "profiles_update_owner_or_admin"
   using (user_id = auth.uid() or public.is_pmb_admin())
   with check ((user_id = auth.uid() and role = 'applicant') or public.is_pmb_admin());
 
-create table if not exists public.demo_applicants (
-  registration_number text primary key,
-  full_name text not null,
-  study_choice text not null,
-  path text not null,
-  verification text not null,
-  result text not null default 'Belum diumumkan',
-  review_note text not null default '',
-  documents jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now()
-);
+create or replace function public.guard_applicant_profile_changes()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if auth.uid() is null
+    or auth.role() = 'service_role'
+    or public.is_pmb_admin() then
+    return new;
+  end if;
 
-alter table public.demo_applicants enable row level security;
-grant select, update on public.demo_applicants to authenticated;
+  if tg_op = 'INSERT' then
+    new.created_at := now();
+    if new.role <> 'applicant'
+      or new.verification <> 'Draft'
+      or new.result <> 'Belum diumumkan'
+      or new.review_note <> '' then
+      raise exception 'Pendaftar hanya dapat membuat profil dengan status awal.';
+    end if;
+    return new;
+  end if;
 
-drop policy if exists "demo_applicants_admin_read" on public.demo_applicants;
-create policy "demo_applicants_admin_read"
-  on public.demo_applicants for select to authenticated
-  using (public.is_pmb_admin());
+  if new.role <> old.role then
+    raise exception 'Pendaftar tidak dapat mengubah peran akun.';
+  end if;
 
-drop policy if exists "demo_applicants_admin_update" on public.demo_applicants;
-create policy "demo_applicants_admin_update"
-  on public.demo_applicants for update to authenticated
-  using (public.is_pmb_admin())
-  with check (public.is_pmb_admin());
+  if new.user_id is distinct from old.user_id
+    or new.registration_number is distinct from old.registration_number
+    or new.created_at is distinct from old.created_at then
+    raise exception 'Identitas pendaftaran dan waktu pembuatan tidak dapat diubah.';
+  end if;
 
-insert into public.demo_applicants
-  (registration_number, full_name, study_choice, path, verification, result, review_note, documents)
-values
-  ('PMB26-0001', 'Rizky Aditya', 'Manajemen', 'Prestasi', 'Terverifikasi', 'Lulus', '', '{"ijazah":"contoh-ijazah-rizky.pdf","identitas":"contoh-identitas-rizky.pdf","pasfoto":"contoh-pasfoto-rizky.jpg","rapor":"contoh-rapor-rizky.pdf"}'::jsonb),
-  ('PMB26-0002', 'Alya Rahma Putri', 'Informatika', 'Reguler', 'Diajukan', 'Belum diumumkan', '', '{"ijazah":"contoh-ijazah-alya.pdf","identitas":"contoh-identitas-alya.pdf","pasfoto":"contoh-pasfoto-alya.jpg","rapor":"contoh-rapor-alya.pdf"}'::jsonb),
-  ('PMB26-0003', 'Nadia Putri', 'Psikologi', 'Beasiswa', 'Perlu perbaikan', 'Belum diumumkan', 'Unggah ulang ijazah yang lebih jelas.', '{"ijazah":"contoh-ijazah-nadia.pdf"}'::jsonb),
-  ('PMB26-0004', 'Fajar Ramadhan', 'Akuntansi', 'Reguler', 'Terverifikasi', 'Tidak lulus', '', '{"ijazah":"contoh-ijazah-fajar.pdf","identitas":"contoh-identitas-fajar.pdf","pasfoto":"contoh-pasfoto-fajar.jpg","rapor":"contoh-rapor-fajar.pdf"}'::jsonb),
-  ('PMB26-0005', 'Dina Safitri', 'Ilmu Komunikasi', 'Reguler', 'Draft', 'Belum diumumkan', '', '{}'::jsonb)
-on conflict (registration_number) do nothing;
+  if (
+    new.verification is distinct from old.verification
+    or new.result is distinct from old.result
+    or new.review_note is distinct from old.review_note
+  ) then
+    raise exception 'Status verifikasi, hasil seleksi, dan catatan hanya dapat diubah panitia.';
+  end if;
 
-create sequence if not exists public.pmb_registration_seq start with 6;
+  if new.documents is distinct from old.documents
+    and current_setting('app.pmb_document_upload', true) is distinct from 'on' then
+    raise exception 'Dokumen hanya dapat ditautkan melalui proses unggah yang tervalidasi.';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_guard_applicant_changes on public.profiles;
+create trigger profiles_guard_applicant_changes
+  before insert or update on public.profiles
+  for each row execute function public.guard_applicant_profile_changes();
+
+create or replace function public.submit_pmb_application(p_user_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  applicant public.profiles%rowtype;
+  personal jsonb;
+  family jsonb;
+  education jsonb;
+  required_value text;
+  document_type text;
+begin
+  if p_user_id is null or auth.role() is distinct from 'service_role' then
+    raise exception 'Pengiriman pendaftaran hanya dapat diproses oleh server.';
+  end if;
+
+  select *
+    into applicant
+    from public.profiles
+    where user_id = p_user_id and role = 'applicant'
+    for update;
+  if not found then
+    raise exception 'Profil pendaftar tidak ditemukan.';
+  end if;
+  if applicant.verification not in ('Draft', 'Perlu perbaikan')
+    or applicant.result <> 'Belum diumumkan' then
+    raise exception 'Pendaftaran hanya dapat dikirim saat berstatus draft atau perlu perbaikan.';
+  end if;
+
+  personal := coalesce(applicant.biodata_details->'personal', '{}'::jsonb);
+  family := coalesce(applicant.biodata_details->'family', '{}'::jsonb);
+  education := applicant.biodata_details->'educationHistory';
+
+  foreach required_value in array array[
+    applicant.full_name, applicant.email, applicant.phone, applicant.birth_place,
+    applicant.birth_date::text, applicant.gender, applicant.address,
+    applicant.study_choice, applicant.second_choice, applicant.path,
+    personal->>'rt', personal->>'rw', personal->>'village', personal->>'district',
+    personal->>'postalCode', personal->>'guardianName', personal->>'identityType',
+    personal->>'identityNumber', personal->>'citizenship', personal->>'fundingSource',
+    personal->>'religion', personal->>'bloodType', personal->>'insuranceNumber',
+    personal->>'nisn', personal->>'disability',
+    family->>'firstGeneration', family->>'fatherName', family->>'fatherStatus',
+    family->>'motherStatus', family->>'fatherJobCategory', family->>'parentPhone',
+    family->>'birthOrder', family->>'motherJobCategory', family->>'fatherIdNumber',
+    family->>'motherIdNumber', family->>'familyCardNumber'
+  ]
+  loop
+    if nullif(btrim(required_value), '') is null then
+      raise exception 'Lengkapi semua biodata, riwayat pendidikan, informasi keluarga, dan pilihan studi sebelum mengirim.';
+    end if;
+  end loop;
+
+  if applicant.study_choice = applicant.second_choice then
+    raise exception 'Pilihan program studi pertama dan kedua harus berbeda.';
+  end if;
+
+  if personal->>'fundingSource' = 'Lainnya'
+    and nullif(btrim(personal->>'otherFundingSource'), '') is null then
+    raise exception 'Lengkapi sumber dana lainnya.';
+  end if;
+
+  if jsonb_typeof(education) is distinct from 'array' then
+    raise exception 'Lengkapi minimal dua riwayat pendidikan.';
+  end if;
+  if jsonb_array_length(education) < 2 then
+    raise exception 'Lengkapi minimal dua riwayat pendidikan.';
+  end if;
+  if exists (
+    select 1
+      from jsonb_array_elements(education) as history(record)
+      where nullif(btrim(history.record->>'institution'), '') is null
+        or nullif(btrim(history.record->>'level'), '') is null
+        or nullif(btrim(history.record->>'npsn'), '') is null
+        or nullif(btrim(history.record->>'status'), '') is null
+        or nullif(btrim(history.record->>'graduationYear'), '') is null
+  ) then
+    raise exception 'Lengkapi data wajib pada semua riwayat pendidikan.';
+  end if;
+
+  if family->>'fatherJobCategory' <> 'Tidak bekerja'
+    and (
+      nullif(btrim(family->>'fatherInstitution'), '') is null
+      or nullif(btrim(family->>'fatherJobType'), '') is null
+      or nullif(btrim(family->>'fatherJobLevel'), '') is null
+    ) then
+    raise exception 'Lengkapi informasi pekerjaan ayah/wali.';
+  end if;
+  if family->>'motherJobCategory' <> 'Tidak bekerja'
+    and (
+      nullif(btrim(family->>'motherInstitution'), '') is null
+      or nullif(btrim(family->>'motherJobType'), '') is null
+      or nullif(btrim(family->>'motherJobLevel'), '') is null
+    ) then
+    raise exception 'Lengkapi informasi pekerjaan ibu/wali.';
+  end if;
+  if family->>'fatherJobCategory' = 'Lainnya'
+    and nullif(btrim(family->>'fatherOccupationDescription'), '') is null then
+    raise exception 'Jelaskan pekerjaan ayah/wali.';
+  end if;
+  if family->>'motherJobCategory' = 'Lainnya'
+    and nullif(btrim(family->>'motherOccupationDescription'), '') is null then
+    raise exception 'Jelaskan pekerjaan ibu/wali.';
+  end if;
+
+  foreach document_type in array array['ijazah', 'identitas', 'pasfoto', 'rapor']
+  loop
+    if nullif(applicant.documents->>document_type, '') is null
+      or applicant.documents->>document_type not like applicant.registration_number || '/%' then
+      raise exception 'Unggah semua dokumen wajib sebelum mengirim pendaftaran.';
+    end if;
+  end loop;
+
+  update public.profiles
+    set verification = 'Diajukan',
+        review_note = ''
+    where user_id = p_user_id;
+
+  return applicant.registration_number;
+end;
+$$;
+
+revoke all on function public.guard_applicant_profile_changes() from public;
+revoke all on function public.submit_pmb_application(uuid) from public, anon, authenticated;
+grant execute on function public.submit_pmb_application(uuid) to service_role;
+
+create or replace function public.save_pmb_document(
+  p_user_id uuid,
+  p_registration_number text,
+  p_doc_type text,
+  p_object_key text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  saved_documents jsonb;
+begin
+  if p_user_id is null
+    or auth.role() is distinct from 'service_role'
+    or p_doc_type not in ('ijazah', 'identitas', 'pasfoto', 'rapor')
+    or p_object_key not like p_registration_number || '/' || p_doc_type || '-%' then
+    raise exception 'Referensi dokumen tidak valid.';
+  end if;
+
+  update public.profiles
+    set documents = jsonb_set(
+      coalesce(documents, '{}'::jsonb),
+      array[p_doc_type],
+      to_jsonb(p_object_key),
+      true
+    )
+    where user_id = p_user_id
+      and registration_number = p_registration_number
+      and role = 'applicant'
+    returning documents into saved_documents;
+
+  if not found then
+    raise exception 'Profil pendaftar tidak ditemukan.';
+  end if;
+
+  return saved_documents;
+end;
+$$;
+
+revoke all on function public.save_pmb_document(uuid, text, text, text) from public, anon, authenticated;
+grant execute on function public.save_pmb_document(uuid, text, text, text) to service_role;
+
+create sequence if not exists public.pmb_registration_seq start with 1;
 
 do $$
 declare
   highest_registration bigint;
   sequence_value bigint;
 begin
-  select coalesce(max(substring(registration_number from '-([0-9]+)$')::bigint), 5)
+  select coalesce(max(substring(registration_number from '-([0-9]+)$')::bigint), 0)
     into highest_registration
     from public.profiles
     where registration_number ~ '^PMB[0-9]{2}-[0-9]+$';
@@ -175,9 +369,9 @@ values (
     {"name":"Teknik Industri","faculty":"Fakultas Teknologi","quota":75,"icon":"⚙","description":"Rancang sistem yang lebih efisien."}
   ]'::jsonb,
   '[
-    {"date":"01 Apr – 30 Jun 2026","title":"Pendaftaran gelombang 1","status":"Dibuka"},
-    {"date":"05 Jul 2026","title":"Ujian seleksi gelombang 1","status":"Segera"},
-    {"date":"12 Jul 2026","title":"Pengumuman hasil seleksi","status":"Segera"}
+    {"date":"01 Apr – 30 Jun 2026","title":"Pendaftaran gelombang 1","status":"Selesai"},
+    {"date":"05 Jul 2026","title":"Ujian seleksi gelombang 1","status":"Selesai"},
+    {"date":"12 Jul 2026","title":"Pengumuman hasil seleksi","status":"Selesai"}
   ]'::jsonb,
   '[
     {"name":"Reguler","description":"Seleksi melalui tes potensi akademik berbasis komputer.","status":"Aktif"},
@@ -185,9 +379,43 @@ values (
     {"name":"Beasiswa","description":"Dukungan pendidikan untuk potensi yang layak diperjuangkan.","status":"Aktif"}
   ]'::jsonb,
   '[
-    {"date":"20 MEI 2026","title":"Pendaftaran mahasiswa baru gelombang 1 telah dibuka","body":"Wujudkan masa depanmu bersama Universitas Cakrawala Nusantara. Pendaftaran dibuka hingga 30 Juni 2026."},
-    {"date":"15 MEI 2026","title":"Beasiswa Cakrawala untuk calon mahasiswa berprestasi","body":"Kesempatan beasiswa pendidikan bagi calon mahasiswa dengan prestasi akademik dan non-akademik."},
-    {"date":"08 MEI 2026","title":"Kenali lebih dekat program studi pilihanmu","body":"Ikuti sesi informasi dan konsultasi program studi bersama dosen dan mahasiswa kami."}
+    {"date":"INFO PMB","title":"Pantau informasi penerimaan mahasiswa baru","body":"Jadwal dan persyaratan terbaru akan diumumkan melalui portal PMB."},
+    {"date":"INFO BEASISWA","title":"Tanyakan informasi beasiswa","body":"Hubungi tim PMB untuk mengetahui persyaratan, kuota, dan jadwal beasiswa."},
+    {"date":"PROGRAM STUDI","title":"Kenali program studi pilihanmu","body":"Telusuri informasi program studi dan jalur penerimaan yang tersedia."}
   ]'::jsonb
 )
 on conflict (id) do nothing;
+
+update public.portal_content
+set schedules = (
+  select jsonb_agg(
+    case
+      when entry->>'date' in ('01 Apr – 30 Jun 2026', '05 Jul 2026', '12 Jul 2026')
+        then jsonb_set(entry, '{status}', '"Selesai"'::jsonb)
+      else entry
+    end
+    order by ordinal
+  )
+  from jsonb_array_elements(schedules) with ordinality as schedule(entry, ordinal)
+)
+where id = 1
+  and schedules @> '[{"date":"01 Apr – 30 Jun 2026","title":"Pendaftaran gelombang 1"}]'::jsonb;
+
+update public.portal_content
+set announcements = (
+  select jsonb_agg(
+    case entry->>'title'
+      when 'Pendaftaran mahasiswa baru gelombang 1 telah dibuka' then
+        '{"date":"INFO PMB","title":"Pantau informasi penerimaan mahasiswa baru","body":"Jadwal dan persyaratan terbaru akan diumumkan melalui portal PMB."}'::jsonb
+      when 'Beasiswa Cakrawala untuk calon mahasiswa berprestasi' then
+        '{"date":"INFO BEASISWA","title":"Tanyakan informasi beasiswa","body":"Hubungi tim PMB untuk mengetahui persyaratan, kuota, dan jadwal beasiswa."}'::jsonb
+      when 'Kenali lebih dekat program studi pilihanmu' then
+        '{"date":"PROGRAM STUDI","title":"Kenali program studi pilihanmu","body":"Telusuri informasi program studi dan jalur penerimaan yang tersedia."}'::jsonb
+      else entry
+    end
+    order by ordinal
+  )
+  from jsonb_array_elements(announcements) with ordinality as announcement(entry, ordinal)
+)
+where id = 1
+  and announcements @> '[{"title":"Pendaftaran mahasiswa baru gelombang 1 telah dibuka"}]'::jsonb;
