@@ -435,12 +435,21 @@ const pageTitles = {
 
 function renderPublic() {
   $("#publicPrograms").innerHTML = state.programs.map((program) => `<article class="program-card"><span class="program-icon">${escapeHTML(program.icon || "◇")}</span><h3>${escapeHTML(program.name)}</h3><p>${escapeHTML(program.description || program.faculty)}</p><div class="program-meta"><span>${escapeHTML(program.faculty)}</span><b>Kuota ${escapeHTML(program.quota)}</b></div></article>`).join("");
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   $("#quickProgramCount").textContent = state.programs.length;
   $("#quickRouteCount").textContent = state.routes.length;
   const upcomingSchedule = state.schedules.find((schedule) => ["Dibuka", "Segera"].includes(schedule.status));
   $("#registrationScheduleSummary").textContent = upcomingSchedule
     ? `${upcomingSchedule.title} · ${upcomingSchedule.date}${upcomingSchedule.time ? ` · ${upcomingSchedule.time} WIB` : ""}`
     : "Jadwal periode berikutnya belum diumumkan";
+<<<<<<< HEAD
+=======
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   const facultyCount = new Set(state.programs.map((program) => program.faculty).filter(Boolean)).size;
   $("#aboutStats").innerHTML = [
     [state.programs.length, "Program studi"],
@@ -459,7 +468,15 @@ function renderPublic() {
     "Teknik Industri": "Baik Sekali"
   };
   $("#aboutAccreditations").innerHTML = `<article class="accreditation-card"><div><strong>Akreditasi institusi</strong><small>Universitas Cakrawala Nusantara</small></div><span>A</span></article>${state.programs.map((program) => `<article class="accreditation-card"><div><strong>${escapeHTML(program.name)}</strong><small>${escapeHTML(program.faculty || "Program studi")}</small></div><span>${escapeHTML(program.accreditation || accreditationRatings[program.name] || "Perlu diperbarui")}</span></article>`).join("")}`;
+<<<<<<< HEAD
   $("#publicSchedules").innerHTML = state.schedules.map((schedule) => `<div><span class="schedule-date">${escapeHTML(schedule.date)}<small class="schedule-time">${escapeHTML(scheduleTimeLabel(schedule))}</small></span><strong>${escapeHTML(schedule.title)}</strong><span class="schedule-status ${schedule.status === "Dibuka" ? "" : "muted"}">${escapeHTML(schedule.status.toUpperCase())}</span></div>`).join("");
+=======
+<<<<<<< HEAD
+  $("#publicSchedules").innerHTML = state.schedules.map((schedule) => `<div><span class="schedule-date">${escapeHTML(schedule.date)}</span><strong>${escapeHTML(schedule.title)}</strong><span class="schedule-status ${schedule.status === "Dibuka" ? "" : "muted"}">${escapeHTML(schedule.status.toUpperCase())}</span></div>`).join("");
+=======
+  $("#publicSchedules").innerHTML = state.schedules.map((schedule) => `<div><span class="schedule-date">${escapeHTML(schedule.date)}<small class="schedule-time">${escapeHTML(scheduleTimeLabel(schedule))}</small></span><strong>${escapeHTML(schedule.title)}</strong><span class="schedule-status ${schedule.status === "Dibuka" ? "" : "muted"}">${escapeHTML(schedule.status.toUpperCase())}</span></div>`).join("");
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   $("#publicPaths").innerHTML = state.routes.map((route, index) => `<article class="path-card"><span>0${index + 1}</span><h3>Jalur ${escapeHTML(route.name)}</h3><p>${escapeHTML(route.description)}</p><small>${escapeHTML(route.status.toUpperCase())}</small></article>`).join("");
   $("#publicAnnouncements").innerHTML = state.announcements.slice(0, 3).map((item) => `<article class="announcement-card"><small>${escapeHTML(item.date)}</small><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.body)}</p></article>`).join("");
 }
@@ -507,11 +524,20 @@ function showPublicPage(sectionId = null) {
 
 function renderDashboard() {
   const admin = state.role === "admin";
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   if (!admin && state.activePage === "documents" && biodataCompletion(state.applicant).percent < 100) {
     state.activePage = "biodata";
     activeBiodataSection = "personal";
     save();
   }
+<<<<<<< HEAD
+=======
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   const displayName = admin ? "Admin PMB" : state.applicant.name || "Guest";
   $("#sideLabel").textContent = admin ? "AREA PANITIA" : "AREA PENDAFTAR";
   $("#sidebarName").textContent = displayName;
@@ -546,6 +572,14 @@ function greetingName(email, fallbackName) {
   if (!nameParts.length) return "Mahasiswa";
   return nameParts.map((part) => part.charAt(0).toLocaleUpperCase("id-ID") + part.slice(1).toLocaleLowerCase("id-ID")).join(" ");
 }
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+function applicantJourney() {
+  const applicant = state.applicant;
+  const biodataComplete = ["name", "email", "phone", "gender"].every((key) => String(applicant[key] || "").trim());
+=======
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
 
 const biodataSections = [
   { id: "personal", label: "Biodata Data Calon Mahasiswa" },
@@ -936,6 +970,10 @@ async function saveBiodataAndContinue() {
 function applicantJourney() {
   const applicant = state.applicant;
   const biodataComplete = biodataCompletion(applicant).percent === 100;
+<<<<<<< HEAD
+=======
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   const choicesComplete = ["studyChoice", "secondChoice", "path"].every((key) => String(applicant[key] || "").trim());
   const requiredDocuments = ["ijazah", "identitas", "pasfoto", "rapor"];
   const missingDocuments = requiredDocuments.filter((key) => !applicant.documents?.[key]);
@@ -949,7 +987,15 @@ function applicantJourney() {
   let nextLabel = "Pantau hasil seleksi";
   if (!biodataComplete) {
     nextPage = "biodata";
+<<<<<<< HEAD
     nextLabel = "Lengkapi biodata & pilihan studi";
+=======
+<<<<<<< HEAD
+    nextLabel = "Lengkapi biodata";
+=======
+    nextLabel = "Lengkapi biodata & pilihan studi";
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   } else if (!choicesComplete) {
     nextPage = "choices";
     nextLabel = "Pilih program dan jalur";
@@ -965,6 +1011,13 @@ function applicantJourney() {
 
   const steps = [
     { title: "Buat akun", detail: "Akun pendaftaran berhasil dibuat.", page: "overview", complete: true },
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+    { title: "Lengkapi biodata", detail: biodataComplete ? "Data wajib sudah dilengkapi." : "Isi nama, email, nomor telepon, dan jenis kelamin.", page: "biodata", complete: biodataComplete },
+    { title: "Pilih program dan jalur", detail: choicesComplete ? `${applicant.studyChoice} · Jalur ${applicant.path}` : "Tentukan program studi dan jalur pendaftaran.", page: "choices", complete: choicesComplete },
+=======
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
     {
       title: "Biodata & pilihan studi",
       detail: !biodataComplete
@@ -973,6 +1026,10 @@ function applicantJourney() {
       page: !biodataComplete ? "biodata" : "choices",
       complete: biodataComplete && choicesComplete
     },
+<<<<<<< HEAD
+=======
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
     {
       title: "Unggah dan kirim berkas",
       detail: needsRevision
@@ -1007,6 +1064,11 @@ function journeyMarkup(journey) {
     const status = step.complete ? "Selesai" : current ? "Langkah berikutnya" : "Menunggu";
     return `<button type="button" class="journey-step${step.complete ? " complete" : ""}${current ? " current" : ""}" data-page="${step.page}" aria-current="${current ? "step" : "false"}"><span class="journey-number">${step.complete ? "✓" : index + 1}</span><span class="journey-copy"><strong>${step.title}</strong><small>${escapeHTML(step.detail)}</small></span><span class="journey-status">${status}</span></button>`;
   }).join("")}</div></section>`;
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
 }
 
 function renderApplicantSchedules() {
@@ -1015,17 +1077,40 @@ function renderApplicantSchedules() {
     ? schedules.map((schedule) => `<article class="applicant-schedule-item"><div><strong>${escapeHTML(schedule.title)}</strong><small>${escapeHTML(schedule.date)}</small></div><div><strong>${escapeHTML(scheduleTimeLabel(schedule))}</strong>${statusBadge(schedule.status)}</div></article>`).join("")
     : '<p class="applicant-schedule-empty">Jadwal periode berikutnya belum diumumkan.</p>';
   return `<section class="panel-card applicant-schedule-card"><div class="panel-heading"><div><h3>Jadwal penerimaan</h3><p>Tanggal dan waktu penting pendaftaran.</p></div></div><div class="applicant-schedule-list">${content}</div></section>`;
+<<<<<<< HEAD
+=======
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
 }
 
 function renderApplicantPage(page) {
   const a = state.applicant;
   if (page === "overview") {
     const journey = applicantJourney();
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+    return `${pageHeading("Halo, " + escapeHTML(greetingName(a.email, a.name)) + " 👋", "Pantau perjalanan pendaftaranmu di sini.")}<div class="welcome-banner welcome-journey"><div><span>PENDAFTARAN TAHUN AKADEMIK 2026/2027</span><h2>${escapeHTML(a.registrationNumber)}</h2><p>${escapeHTML(a.studyChoice)} · Jalur ${escapeHTML(a.path)}</p></div><div class="journey-actions"><button class="button button-gold" data-page="${journey.nextPage}">${journey.nextLabel} <span>→</span></button><button class="journey-proof" data-page="proof">Lihat bukti pendaftaran</button></div></div><div class="stat-grid">${statCard("Status pendaftaran", escapeHTML(a.verification), "Status pemeriksaan berkas")}${statCard("Nomor pendaftaran", escapeHTML(a.registrationNumber), "Nomor identitas PMB")}${statCard("Pilihan program studi", escapeHTML(a.studyChoice), "Pilihan utama")}${statCard("Jalur pendaftaran", escapeHTML(a.path), "Tahun akademik 2026/27")}</div>${journeyMarkup(journey)}<section class="panel-card"><div class="panel-heading"><div><h3>Informasi penting</h3><p>Pengumuman terbaru terkait penerimaan.</p></div></div>${state.announcements.slice(0, 2).map((n) => `<div class="announcement-row"><div><strong>${escapeHTML(n.title)}</strong><p>${escapeHTML(n.date)}</p></div></div>`).join("")}</section>`;
+  }
+  if (page === "biodata") return `${pageHeading("Langkah 1 — Biodata diri", "Isi data wajib, simpan, lalu lanjutkan ke pilihan program studi.")}<form id="biodataForm" class="panel-card"><div class="panel-heading"><div><h3>Informasi pribadi</h3><p>Kolom bertanda * wajib diisi sebelum melanjutkan.</p></div></div><div class="field-grid">${field("Nama lengkap", "name", a.name, "text", true)}${field("Alamat email", "email", a.email, "email", true)}${field("Nomor telepon", "phone", a.phone, "tel", true)}${field("Jenis kelamin", "gender", a.gender, "select", true, ["Perempuan", "Laki-laki"])}${field("Tempat lahir", "birthPlace", a.birthPlace)}${field("Tanggal lahir", "birthDate", a.birthDate, "date")}${field("Asal sekolah", "school", a.school)}${field("Alamat domisili", "address", a.address)}</div><div class="form-actions"><button class="button button-primary">Simpan & lanjutkan <span>→</span></button></div></form>`;
+  if (page === "choices") {
+    const programChoiceCards = (fieldName, selectedProgram) => state.programs.map((program) => (
+      `<label class="choice-card ${selectedProgram === program.name ? "selected" : ""}"><input type="radio" name="${fieldName}" value="${escapeHTML(program.name)}" required ${selectedProgram === program.name ? "checked" : ""}> <strong>${escapeHTML(program.name)}</strong><small>${escapeHTML(program.faculty)}</small></label>`
+    )).join("");
+    return `${pageHeading("Langkah 2 — Pilihan studi", "Pilih program utama, program alternatif, dan jalur pendaftaran.")}<form id="choicesForm"><section class="panel-card"><div class="panel-heading"><div><h3>Pilihan pertama</h3><p>Program studi prioritasmu.</p></div></div><div class="choice-cards">${programChoiceCards("studyChoice", a.studyChoice)}</div></section><section class="panel-card"><div class="panel-heading"><div><h3>Pilihan kedua</h3><p>Tambahkan program alternatif.</p></div></div><div class="choice-cards">${programChoiceCards("secondChoice", a.secondChoice)}</div></section><section class="panel-card"><div class="panel-heading"><div><h3>Jalur pendaftaran</h3><p>Pilih jalur seleksi yang ingin kamu ikuti.</p></div></div><div class="choice-cards">${["Reguler", "Prestasi", "Beasiswa"].map((path) => `<label class="choice-card ${a.path === path ? "selected" : ""}"><input type="radio" name="path" value="${path}" ${a.path === path ? "checked" : ""}> <strong>Jalur ${path}</strong><small>${path === "Reguler" ? "Seleksi tes akademik" : path === "Prestasi" ? "Seleksi portofolio" : "Beasiswa pendidikan"}</small></label>`).join("")}</div><div class="form-actions"><button class="button button-primary">Simpan & lanjutkan <span>→</span></button></div></section></form>`;
+  }
+  if (page === "documents") return `${pageHeading("Langkah 3 — Berkas pendaftaran", "Unggah semua dokumen, lalu kirim agar dapat diperiksa panitia.")}<section class="panel-card"><div class="panel-heading"><div><h3>Dokumen yang diperlukan</h3><p>Format PDF, JPG, PNG, atau WEBP · Maksimal 5 MB per file.</p></div>${progressMarkup(Math.min(100, Object.keys(a.documents).length * 25), "Kelengkapan berkas")}</div><div class="upload-grid">${[["ijazah", "Ijazah / surat keterangan lulus"], ["identitas", "Kartu identitas (KTP / KK)"], ["pasfoto", "Pas foto terbaru"], ["rapor", "Rapor semester 1–5"]].map(([key, title]) => `<label class="upload-card"><span class="upload-symbol">⇧</span><span><strong>${title}</strong><small>${a.documents[key] ? escapeHTML(a.documents[key]) : "Belum diunggah · PDF / JPG / PNG / WEBP"}</small></span><span class="upload-action">${a.documents[key] ? "Ganti berkas" : "Pilih berkas"}<input type="file" data-document="${key}" accept=".pdf,.jpg,.jpeg,.png,.webp"></span></label>`).join("")}</div><div class="form-actions"><button type="button" class="button button-outline" data-page="choices">Kembali ke pilihan</button><button class="button button-primary" data-action="submitDocuments">Kirim berkas ke panitia <span>→</span></button></div></section><div class="alert-box">Setelah dikirim, pantau status pemeriksaan di menu “Verifikasi berkas”. Jika ada revisi, catatan panitia akan muncul di sana.</div>`;
+=======
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
     return `${pageHeading("Halo, " + escapeHTML(greetingName(a.email, a.name)) + " 👋", "Pantau perjalanan pendaftaranmu di sini.")}<div class="welcome-banner welcome-journey"><div><span>PENDAFTARAN TAHUN AKADEMIK 2026/2027</span><h2>${escapeHTML(a.registrationNumber)}</h2><p>${escapeHTML(a.studyChoice)} · Jalur ${escapeHTML(a.path)}</p></div><div class="journey-actions"><button class="button button-gold" data-page="${journey.nextPage}">${journey.nextLabel} <span>→</span></button><button class="journey-proof" data-page="proof">Lihat bukti pendaftaran</button></div></div><div class="stat-grid">${statCard("Status pendaftaran", escapeHTML(a.verification), "Status pemeriksaan berkas")}${statCard("Nomor pendaftaran", escapeHTML(a.registrationNumber), "Nomor identitas PMB")}${statCard("Pilihan program studi", escapeHTML(a.studyChoice), "Pilihan utama")}${statCard("Jalur pendaftaran", escapeHTML(a.path), "Tahun akademik 2026/27")}</div>${journeyMarkup(journey)}${renderApplicantSchedules()}<section class="panel-card"><div class="panel-heading"><div><h3>Informasi penting</h3><p>Pengumuman terbaru terkait penerimaan.</p></div></div>${state.announcements.slice(0, 2).map((n) => `<div class="announcement-row"><div><strong>${escapeHTML(n.title)}</strong><p>${escapeHTML(n.date)}</p></div></div>`).join("")}</section>`;
   }
   if (page === "biodata") return renderBiodataPage(a);
   if (page === "choices") return renderBiodataPage(a);
   if (page === "documents") return `${pageHeading("Langkah 2 — Berkas pendaftaran", "Unggah semua dokumen, lalu kirim agar dapat diperiksa panitia.")}<section class="panel-card"><div class="panel-heading"><div><h3>Dokumen yang diperlukan</h3><p>Format PDF, JPG, PNG, atau WEBP · Maksimal 5 MB per file.</p></div>${progressMarkup(Math.min(100, requiredDocuments.filter((key) => a.documents[key]).length * 25), "Kelengkapan berkas")}</div>${renderDocumentUploads(a)}<div class="form-actions"><button type="button" class="button button-outline" data-page="choices">Kembali ke pilihan studi</button><button class="button button-primary" data-action="submitDocuments">Kirim berkas ke panitia <span>→</span></button></div></section><div class="alert-box">Setelah dikirim, pantau status pemeriksaan di menu “Verifikasi berkas”. Jika ada revisi, catatan panitia akan muncul di sana.</div>`;
+<<<<<<< HEAD
+=======
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   if (page === "verification") {
     const revisionMessage = a.reviewNote ? `Catatan panitia: ${a.reviewNote}` : "Silakan perbaiki dokumen yang diminta lalu kirim kembali.";
     const verificationMessage = a.verification === "Perlu perbaikan"
@@ -1037,7 +1122,15 @@ function renderApplicantPage(page) {
           : "Berkas belum dikirim. Lengkapi semua dokumen, lalu pilih “Kirim berkas ke panitia”.";
     const submissionComplete = ["Diajukan", "Menunggu verifikasi", "Terverifikasi"].includes(a.verification);
     const documents = [["Ijazah / surat keterangan lulus", "ijazah"], ["Kartu identitas", "identitas"], ["Pas foto", "pasfoto"], ["Rapor semester 1–5", "rapor"]];
+<<<<<<< HEAD
     return `${pageHeading("Langkah 3 — Verifikasi berkas", "Status pemeriksaan dan catatan panitia ditampilkan di halaman ini.")}<section class="panel-card"><div class="panel-heading"><div><h3>Status pendaftaran</h3><p>Nomor pendaftaran ${escapeHTML(a.registrationNumber)}</p></div>${statusBadge(a.verification)}</div>${documents.map(([title, key]) => {
+=======
+<<<<<<< HEAD
+    return `${pageHeading("Langkah 4 — Verifikasi berkas", "Status pemeriksaan dan catatan panitia ditampilkan di halaman ini.")}<section class="panel-card"><div class="panel-heading"><div><h3>Status pendaftaran</h3><p>Nomor pendaftaran ${escapeHTML(a.registrationNumber)}</p></div>${statusBadge(a.verification)}</div>${documents.map(([title, key]) => {
+=======
+    return `${pageHeading("Langkah 3 — Verifikasi berkas", "Status pemeriksaan dan catatan panitia ditampilkan di halaman ini.")}<section class="panel-card"><div class="panel-heading"><div><h3>Status pendaftaran</h3><p>Nomor pendaftaran ${escapeHTML(a.registrationNumber)}</p></div>${statusBadge(a.verification)}</div>${documents.map(([title, key]) => {
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
       const documentStatus = !a.documents[key]
         ? "Belum diunggah"
         : a.verification === "Terverifikasi"
@@ -1053,7 +1146,15 @@ function renderApplicantPage(page) {
     const resultMessage = resultAnnounced
       ? "Hasil seleksi telah diumumkan. Silakan simpan informasi ini sebagai bukti."
       : "Hasil seleksi belum diumumkan. Informasi akan tampil di halaman ini setelah panitia menetapkan hasil.";
+<<<<<<< HEAD
     return `${pageHeading("Hasil seleksi", "Periksa pengumuman hasil seleksi menggunakan nomor pendaftaranmu.")}<section class="panel-card"><div class="panel-heading"><div><h3>${resultAnnounced ? "Hasil seleksi tersedia" : "Menunggu pengumuman"}</h3><p>Nomor pendaftaran ${escapeHTML(a.registrationNumber)}</p></div></div><div class="welcome-banner result-banner"><div class="result-banner-copy"><span>PROGRAM STUDI PILIHAN</span><h2>${escapeHTML(a.studyChoice)}</h2><p>Jalur ${escapeHTML(a.path)} · Tahun akademik 2026/2027</p></div><div class="result-banner-status"><span>HASIL SELEKSI</span><strong>${escapeHTML(a.result || "Belum diumumkan")}</strong></div></div><p class="result-message">${resultMessage}</p></section>`;
+=======
+<<<<<<< HEAD
+    return `${pageHeading("Hasil seleksi", "Periksa pengumuman hasil seleksi menggunakan nomor pendaftaranmu.")}<section class="panel-card"><div class="panel-heading"><div><h3>${resultAnnounced ? "Hasil seleksi tersedia" : "Menunggu pengumuman"}</h3><p>Nomor pendaftaran ${escapeHTML(a.registrationNumber)}</p></div>${statusBadge(a.result)}</div><div class="welcome-banner"><div><span>PROGRAM STUDI PILIHAN</span><h2>${escapeHTML(a.studyChoice)}</h2><p>Jalur ${escapeHTML(a.path)} · Tahun akademik 2026/2027</p></div></div><p class="result-message">${resultMessage}</p></section>`;
+=======
+    return `${pageHeading("Hasil seleksi", "Periksa pengumuman hasil seleksi menggunakan nomor pendaftaranmu.")}<section class="panel-card"><div class="panel-heading"><div><h3>${resultAnnounced ? "Hasil seleksi tersedia" : "Menunggu pengumuman"}</h3><p>Nomor pendaftaran ${escapeHTML(a.registrationNumber)}</p></div></div><div class="welcome-banner result-banner"><div class="result-banner-copy"><span>PROGRAM STUDI PILIHAN</span><h2>${escapeHTML(a.studyChoice)}</h2><p>Jalur ${escapeHTML(a.path)} · Tahun akademik 2026/2027</p></div><div class="result-banner-status"><span>HASIL SELEKSI</span><strong>${escapeHTML(a.result || "Belum diumumkan")}</strong></div></div><p class="result-message">${resultMessage}</p></section>`;
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   }
   if (page === "proof") return `${pageHeading("Bukti pendaftaran", "Ringkasan pendaftaranmu. Simpan bukti ini sebagai referensi.")}<section class="panel-card proof-card"><div class="panel-heading"><div><h3>UNIVERSITAS CAKRAWALA NUSANTARA</h3><p>BUKTI PENDAFTARAN MAHASISWA BARU 2026/2027</p></div><span class="brand-mark">C</span></div><div class="field-grid">${proofRow("Nomor pendaftaran", a.registrationNumber)}${proofRow("Nama lengkap", a.name)}${proofRow("Program studi", a.studyChoice)}${proofRow("Pilihan kedua", a.secondChoice)}${proofRow("Jalur pendaftaran", a.path)}${proofRow("Status pendaftaran", a.verification)}</div><div class="form-actions"><button class="button button-outline" data-action="printProof">Cetak / Simpan PDF <span>↗</span></button></div></section>`;
   return "";
@@ -1452,6 +1553,11 @@ function closeNotifications() {
 
 async function handleAction(button) {
   const { action, number, index, name } = button.dataset;
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   if (action === "addOrganizationRow") {
     captureBiodataSection();
     state.applicant.biodataDetails.organizations.push(createEmptyOrganizationRecord());
@@ -1500,6 +1606,10 @@ async function handleAction(button) {
     await saveBiodataAndContinue();
     return;
   }
+<<<<<<< HEAD
+=======
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   if (action === "toggleNotifications") {
     const panel = $("#notificationsPanel");
     const button = $("#notificationsButton");
@@ -1577,6 +1687,13 @@ async function handleAction(button) {
     const requiredDocuments = ["ijazah", "identitas", "pasfoto", "rapor"];
     const missingDocuments = requiredDocuments.filter((key) => !state.applicant.documents[key]);
     if (missingDocuments.length) return toast(`Lengkapi ${missingDocuments.length} berkas yang masih belum diunggah.`);
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+    const previousVerification = state.applicant.verification;
+    const previousReviewNote = state.applicant.reviewNote;
+=======
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
     const completion = biodataCompletion(state.applicant);
     if (completion.percent < 100) {
       activeBiodataSection = "personal";
@@ -1602,11 +1719,37 @@ async function handleAction(button) {
       throw new Error(submission.error || "Finalisasi pendaftaran gagal.");
     }
 
+<<<<<<< HEAD
+=======
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
     state.applicant.verification = "Diajukan";
     state.applicant.reviewNote = "";
     const own = state.applicants.find((a) => a.number === state.applicant.registrationNumber);
+    const previousOwnStatus = own?.status;
+    const previousOwnReviewNote = own?.reviewNote;
     if (own) own.status = state.applicant.verification;
     if (own) own.reviewNote = "";
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+    const result = await updateApplicantFieldsInSupabase(state.applicant.registrationNumber, {
+      verification: state.applicant.verification,
+      review_note: ""
+    });
+    if (result.error) {
+      state.applicant.verification = previousVerification;
+      state.applicant.reviewNote = previousReviewNote;
+      if (own) {
+        own.status = previousOwnStatus;
+        own.reviewNote = previousOwnReviewNote;
+      }
+      renderDashboard();
+      throw result.error;
+    }
+=======
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
     save();
     showPage("verification");
     toast("Berkas berhasil dikirim. Pantau status pemeriksaan di sini.");
@@ -1706,6 +1849,13 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeNotifications();
+<<<<<<< HEAD
+=======
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeNotifications();
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
 });
 
 document.addEventListener("change", async (event) => {
@@ -1786,7 +1936,39 @@ document.addEventListener("submit", async (event) => {
       console.error("Biodata gagal disimpan.", error);
       toast("Biodata gagal disimpan. Periksa koneksi, lalu coba lagi.");
     }
+<<<<<<< HEAD
     return;
+=======
+<<<<<<< HEAD
+    save();
+    showPage("choices");
+    toast("Biodata tersimpan. Berikutnya, pilih program studi dan jalur.");
+  }
+  if (event.target.id === "choicesForm") {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    state.applicant.studyChoice = data.get("studyChoice") || state.applicant.studyChoice;
+    state.applicant.secondChoice = data.get("secondChoice");
+    state.applicant.path = data.get("path") || state.applicant.path;
+    const own = state.applicants.find((a) => a.number === state.applicant.registrationNumber);
+    if (own) { own.study = state.applicant.studyChoice; own.path = state.applicant.path; }
+
+    const result = await updateApplicantFieldsInSupabase(state.applicant.registrationNumber, {
+      study_choice: state.applicant.studyChoice,
+      second_choice: state.applicant.secondChoice,
+      path: state.applicant.path
+    });
+    if (result.error) {
+      toast("Pilihan program studi gagal disimpan ke Supabase.");
+      return;
+    }
+    save();
+    showPage("documents");
+    toast("Pilihan tersimpan. Berikutnya, unggah berkas persyaratan.");
+=======
+    return;
+>>>>>>> 41c551c (Update proyek Web Penerimaan Mahasiswa)
+>>>>>>> e71380ededca0731d715f90fa29b10eaf73f325e
   }
 });
 
