@@ -200,6 +200,9 @@ const setAuthenticatedNavigation = (authenticated) => {
     headerActions.setAttribute("aria-hidden", String(authenticated));
   }
   if (dashboardLink) {
+    const targetPath = state.role === "admin" ? "/admin" : "/pendaftaran";
+    dashboardLink.href = targetPath;
+    dashboardLink.textContent = state.role === "admin" ? "Area admin" : "Area pendaftar";
     dashboardLink.classList.toggle("hidden", !authenticated);
     dashboardLink.setAttribute("aria-hidden", String(!authenticated));
   }
@@ -210,7 +213,6 @@ const setAddressBarPath = (targetPath) => {
     window.history.pushState({ path: targetPath }, "", targetPath);
   }
 };
-const syncUrlForRole = (role) => setAddressBarPath(role === "admin" ? "/admin" : "/login");
 const syncUrlForHome = () => setAddressBarPath("/");
 
 const mapRowToApplicant = (row) => ({
@@ -474,7 +476,7 @@ function scheduleTimeLabel(schedule) {
   return schedule.time ? `${schedule.time} WIB` : "Waktu belum dicantumkan";
 }
 
-function showPage(page) {
+function showPage(page, syncUrl = true) {
   if (page === "choices") {
     activeBiodataSection = "choices";
     page = "biodata";
@@ -487,6 +489,7 @@ function showPage(page) {
     activeBiodataSection = "personal";
   }
   state.activePage = page;
+  if (syncUrl && page !== "home") syncDashboardUrlForPage(page);
   $(".site-header").classList.toggle("hidden", page !== "home");
   save();
   $("#homeView").classList.toggle("hidden", page !== "home");
@@ -503,6 +506,77 @@ const publicPageSections = {
   "/jadwal": "jadwal",
   "/biaya": "biaya"
 };
+
+const applicantPageSlugs = {
+  overview: "",
+  documents: "unggah-berkas",
+  verification: "verifikasi-berkas",
+  result: "hasil-seleksi",
+  proof: "bukti-pendaftaran"
+};
+const applicantSectionSlugs = {
+  personal: "biodata",
+  education: "riwayat-pendidikan",
+  family: "informasi-keluarga",
+  organizations: "riwayat-organisasi",
+  choices: "pilihan-studi"
+};
+const applicantPagesBySlug = {
+  biodata: { page: "biodata", section: "personal" },
+  "riwayat-pendidikan": { page: "biodata", section: "education" },
+  "informasi-keluarga": { page: "biodata", section: "family" },
+  "riwayat-organisasi": { page: "biodata", section: "organizations" },
+  "pilihan-studi": { page: "choices", section: "choices" },
+  "unggah-berkas": { page: "documents" },
+  "verifikasi-berkas": { page: "verification" },
+  "hasil-seleksi": { page: "result" },
+  "bukti-pendaftaran": { page: "proof" }
+};
+const adminPageSlugs = {
+  "admin-overview": "",
+  applicants: "pendaftar",
+  "verification-admin": "verifikasi-berkas",
+  "results-admin": "hasil-seleksi",
+  "programs-admin": "program-studi",
+  "routes-admin": "jalur-pendaftaran",
+  "schedule-admin": "jadwal-penerimaan",
+  "announcements-admin": "pengumuman"
+};
+const adminPagesBySlug = Object.fromEntries(
+  Object.entries(adminPageSlugs).filter(([, slug]) => slug).map(([page, slug]) => [slug, page])
+);
+
+function dashboardPathForPage(page) {
+  if (state.role === "admin") {
+    const slug = adminPageSlugs[page];
+    return slug === undefined ? null : `/admin${slug ? `/${slug}` : ""}`;
+  }
+
+  const slug = page === "biodata"
+    ? applicantSectionSlugs[activeBiodataSection]
+    : applicantPageSlugs[page];
+  return slug === undefined ? null : `/pendaftaran${slug ? `/${slug}` : ""}`;
+}
+
+function syncDashboardUrlForPage(page) {
+  const targetPath = dashboardPathForPage(page);
+  if (targetPath) setAddressBarPath(targetPath);
+}
+
+function pageForDashboardPath(path, role) {
+  path = path.replace(/\/+$/, "") || "/";
+  const basePath = role === "admin" ? "/admin" : "/pendaftaran";
+  if (path === basePath) return role === "admin" ? "admin-overview" : "overview";
+  if (!path.startsWith(`${basePath}/`)) return null;
+
+  const slug = path.slice(basePath.length + 1);
+  if (role === "admin") return adminPagesBySlug[slug] || null;
+
+  const route = applicantPagesBySlug[slug];
+  if (!route) return null;
+  if (route.section) activeBiodataSection = route.section;
+  return route.page;
+}
 
 function showPublicPage(sectionId = null) {
   for (const section of $("#homeView").children) {
@@ -934,6 +1008,7 @@ async function saveBiodataAndContinue() {
 
   const nextSection = biodataSections[currentIndex + 1];
   activeBiodataSection = nextSection.id;
+  syncDashboardUrlForPage("biodata");
   renderDashboard();
   window.scrollTo({ top: 0, behavior: "smooth" });
   showSaveNotice(`Data berhasil disimpan. Silakan lanjutkan ke ${nextSection.label}.`);
@@ -1349,7 +1424,6 @@ async function createApplicantProfile(user, fullName) {
 }
 
 function loginModal(register = false, defaultRole = state.role || "applicant", requiredAuth = false) {
-  syncUrlForRole(defaultRole);
   const fields = `${register ? '<div class="form-field"><label>Nama lengkap</label><input name="name" required placeholder="Nama sesuai identitas"></div>' : ""}<div class="form-field"><label>Alamat email</label><input name="email" type="email" required placeholder="nama@email.com"></div>${passwordInputMarkup("loginPassword", "Kata sandi", register ? "new-password" : "current-password", register)}${register ? "" : `<input type="hidden" name="role" value="${escapeHTML(defaultRole)}"><div class="forgot-password-row"><button type="button" class="forgot-password-link" data-action="forgotPassword">Lupa kata sandi?</button></div>`}`;
   const accountSwitch = defaultRole === "admin"
     ? `<p class="account-switch"><button type="button" class="forgot-password-link" data-action="switchToApplicantLogin">Masuk sebagai pendaftar</button></p>`
@@ -1402,7 +1476,6 @@ function loginModal(register = false, defaultRole = state.role || "applicant", r
 
       state.role = data.role;
       setAuthenticatedNavigation(true);
-      syncUrlForRole(state.role);
 
       if (data.role === "applicant") {
         if (!profile) {
@@ -1415,7 +1488,8 @@ function loginModal(register = false, defaultRole = state.role || "applicant", r
       await syncProfilesFromSupabase();
       await syncPortalContentFromSupabase();
       save();
-      showPage(data.role === "admin" ? "admin-overview" : "overview");
+      const requestedPage = pageForDashboardPath(window.location.pathname, data.role);
+      showPage(requestedPage || (data.role === "admin" ? "admin-overview" : "overview"));
       toast(register ? `Akun berhasil dibuat. Nomor pendaftaran ${state.applicant.registrationNumber}.` : "Berhasil masuk ke portal PMB.");
     },
     { requiredAuth, accountSwitch }
@@ -1498,6 +1572,7 @@ async function handleAction(button) {
     captureBiodataSection();
     save();
     activeBiodataSection = section;
+    syncDashboardUrlForPage("biodata");
     renderDashboard();
     return;
   }
@@ -1521,7 +1596,7 @@ async function handleAction(button) {
     showPublicPage();
   }
   if (action === "dashboard") {
-    const targetPath = state.role === "admin" ? "/admin" : "/login";
+    const targetPath = state.role === "admin" ? "/admin" : "/pendaftaran";
     window.history.pushState({ path: targetPath }, "", targetPath);
     showPage(state.role === "admin" ? "admin-overview" : "overview");
   }
@@ -1701,7 +1776,10 @@ document.addEventListener("click", (event) => {
       syncUrlForHome();
       return showPublicPage();
     }
-    if (page === "overview" || page === "biodata" || page === "choices" || page === "documents" || page === "verification" || page === "result" || page === "proof" || (state.role === "admin" && (page === "admin-overview" || page === "applicants" || page.endsWith("-admin")))) return showPage(page);
+    if (page === "overview" || page === "biodata" || page === "choices" || page === "documents" || page === "verification" || page === "result" || page === "proof" || (state.role === "admin" && (page === "admin-overview" || page === "applicants" || page.endsWith("-admin")))) {
+      if (page === "biodata") activeBiodataSection = "personal";
+      return showPage(page);
+    }
   }
   if (actionControl) {
     handleAction(actionControl).catch((error) => {
@@ -1809,6 +1887,7 @@ function filterApplicants() {
 async function applyRouteFromUrl() {
   const cleanPath = window.location.pathname.replace(/\/+$/, "") || "/";
   const publicSectionId = publicPageSections[cleanPath] || null;
+  const isRecoveryRoute = cleanPath === "/login" && new URLSearchParams(window.location.search).get("mode") === "recovery";
   setModalMarkup("");
   let session = null;
   if (supabaseClient) {
@@ -1827,8 +1906,8 @@ async function applyRouteFromUrl() {
         showPublicPage(publicSectionId);
         return;
       }
-      const page = state.role === "admin" ? "admin-overview" : "overview";
-      showPage(page);
+      const page = pageForDashboardPath(cleanPath, state.role);
+      showPage(page || (state.role === "admin" ? "admin-overview" : "overview"), !isRecoveryRoute);
       return;
     } catch (error) {
       console.error("Gagal memuat data akun yang sedang masuk.", error);
@@ -1837,11 +1916,14 @@ async function applyRouteFromUrl() {
     }
   }
 
-  const isRecoveryRoute = cleanPath === "/login" && new URLSearchParams(window.location.search).get("mode") === "recovery";
   renderPublic();
   showPublicPage(publicSectionId);
-  if (cleanPath === "/admin") {
+  if (cleanPath === "/admin" || cleanPath.startsWith("/admin/")) {
     loginModal(false, "admin", true);
+  } else if (cleanPath === "/pendaftaran" || cleanPath.startsWith("/pendaftaran/")) {
+    loginModal(false, "applicant", true);
+  } else if (cleanPath === "/login" && !isRecoveryRoute) {
+    loginChoiceModal();
   } else if (isRecoveryRoute) {
     const { data: sessionData, error } = await supabaseClient.auth.getSession();
     if (error) {

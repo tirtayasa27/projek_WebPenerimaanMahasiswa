@@ -8,7 +8,7 @@ Portal ini berjalan dengan Next.js, Supabase Auth/Postgres, dan Cloudflare R2.
 2. Jalankan `supabase/schema.sql` melalui Supabase SQL Editor.
 3. Jalankan `npm install`, lalu `npm run dev`.
 
-Beranda dan halaman informasi dapat dilihat tanpa login. Tombol **Masuk** menampilkan pilihan login pendaftar atau admin, sedangkan **Daftar sekarang** membuka formulir pendaftaran. Dashboard pendaftar dan admin tetap memerlukan login. Akun baru otomatis menjadi pendaftar; Supabase Auth dapat meminta konfirmasi email sebelum akun bisa masuk. Untuk menetapkan akun panitia, minta operator tepercaya mengubah profil akun tersebut lewat SQL Editor:
+Beranda dan halaman informasi dapat dilihat tanpa login. Halaman `/login` menampilkan pilihan login pendaftar atau admin, sedangkan **Daftar sekarang** membuka formulir pendaftaran. Setelah login, fitur pendaftar memiliki URL masing-masing: `/pendaftaran` (ringkasan), `/pendaftaran/biodata`, `/pendaftaran/riwayat-pendidikan`, `/pendaftaran/informasi-keluarga`, `/pendaftaran/riwayat-organisasi`, `/pendaftaran/pilihan-studi`, `/pendaftaran/unggah-berkas`, `/pendaftaran/verifikasi-berkas`, `/pendaftaran/hasil-seleksi`, dan `/pendaftaran/bukti-pendaftaran`. Fitur admin tersedia di `/admin`, `/admin/pendaftar`, `/admin/verifikasi-berkas`, `/admin/hasil-seleksi`, `/admin/program-studi`, `/admin/jalur-pendaftaran`, `/admin/jadwal-penerimaan`, dan `/admin/pengumuman`; semuanya memerlukan login. Akun baru otomatis menjadi pendaftar; Supabase Auth dapat meminta konfirmasi email sebelum akun bisa masuk. Untuk menetapkan akun panitia, minta operator tepercaya mengubah profil akun tersebut lewat SQL Editor:
 
 ```sql
 update public.profiles
